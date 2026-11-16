@@ -10,7 +10,7 @@ def argparser_prepare():
 
         max_help_position = 35
 
-    parser = argparse.ArgumentParser(description='convert MiniDV file to Youtube, deinterlace with increase framerate',
+    parser = argparse.ArgumentParser(description='convert MiniDV file to Youtube, 25i to 50p, deinterlace with increase framerate',
             formatter_class=PrettyFormatter)
     parser.add_argument('--start', type=str,required=False, help='timecode start')    
     parser.add_argument('--stop', type=str,required=False, help='timecode stop')    
