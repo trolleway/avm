@@ -45,14 +45,23 @@ def get_output_path(input_source: str, output_arg: str | None) -> Path:
     return input_path.with_name(f"{input_path.stem}_h264.mp4")
 
 
-def convert_to_h264(input_source: str, output_path: Path) -> None:
+def convert_to_h264(input_source: str, output_path: Path, timecode_start=None,timecode_stop=None) -> None:
     """Запускает ffmpeg для конвертации в H.264 (MP4)."""
     # Создаем директорию назначения, если её еще нет
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    command = [
+    cmd = [
         "ffmpeg",
         "-y",                  # Перезаписывать выходной файл без подтверждения
+    ]
+    if timecode_start is not None:
+        cmd = cmd + ['-ss',timecode_start]
+        cmd.append('-accurate_seek')
+
+    if timecode_stop is not None:
+        cmd = cmd + ['-to',timecode_stop]
+
+    cmd = cmd + [ 
         "-i", input_source,    # Входной файл или URL
         "-c:v", "libx264",     # Видеокодек H.264
         "-preset", "slow",     # Баланс скорости и сжатия
@@ -68,7 +77,7 @@ def convert_to_h264(input_source: str, output_path: Path) -> None:
     print(f"Запуск конвертации:\nВход:  {input_source}\nВыход: {output_path}\n")
 
     try:
-        subprocess.run(command, check=True)
+        subprocess.run(cmd, check=True)
         print(f"\nГотово! Файл успешно сохранен: {output_path}")
     except FileNotFoundError:
         print("Ошибка: утилита ffmpeg не найдена. Убедитесь, что она установлена и добавлена в PATH.", file=sys.stderr)
@@ -90,7 +99,8 @@ def main():
         "-o", "--output",
         help="Имя или путь выходного файла. Обязателен, если на вход передан URL."
     )
-
+    parser.add_argument('--start', type=str,required=False, help='timecode start')    
+    parser.add_argument('--stop', type=str,required=False, help='timecode stop')    
     args = parser.parse_args()
 
     try:
@@ -98,7 +108,10 @@ def main():
     except (ValueError, FileNotFoundError) as e:
         parser.error(str(e))
 
-    convert_to_h264(args.input, output_path)
+    timecode_start=args.start
+    timecode_stop=args.stop
+
+    convert_to_h264(args.input, output_path,timecode_start,timecode_stop)
 
 
 if __name__ == "__main__":
